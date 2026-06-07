@@ -6,8 +6,8 @@
 
 ## 🔴 In Progress
 
-- [ ] เชื่อมต่อ Supabase project + รัน migration
-- [ ] กำหนด Environment Variables ใน Vercel
+- [ ] เชื่อมต่อ GitHub repo กับ Vercel (import project)
+- [ ] กำหนด Environment Variables ใน Vercel dashboard
 
 ---
 
@@ -21,6 +21,10 @@
 - [x] สร้าง Supabase client (browser + server)
 - [x] สร้าง TypeScript types
 - [x] สร้าง Mock data สำหรับ development
+- [x] รัน Supabase migration (schema + RLS policies)
+- [x] Seed data: 5 categories, 10 sources, 15 tags
+- [x] สร้าง .env.local พร้อม Supabase credentials
+- [x] Push ขึ้น GitHub: github.com/SaranNet/al-claude-news
 - [x] สร้าง UI Components (Button, Card, Badge, Skeleton)
 - [x] สร้าง Layout Components (Header, Footer, Sidebar)
 - [x] สร้าง News Components (NewsCard, NewsFeed)
