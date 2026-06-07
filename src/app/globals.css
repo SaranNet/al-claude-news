@@ -10,6 +10,17 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-salmon-50: #FFF1EE;
+  --color-salmon-100: #FFD9D0;
+  --color-salmon-200: #FFB8AB;
+  --color-salmon-300: #FF9080;
+  --color-salmon-400: #FA7C6A;
+  --color-salmon-500: #FA8072;
+  --color-salmon-600: #E8604A;
+  --color-salmon-700: #CC4A35;
+  --color-salmon-800: #A83826;
+  --color-salmon-900: #7D2A1C;
 }
 
 @media (prefers-color-scheme: dark) {

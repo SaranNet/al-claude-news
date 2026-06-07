@@ -4,11 +4,46 @@ import { ArrowRight, TrendingUp } from 'lucide-react'
 import { NewsCard } from '@/components/news/NewsCard'
 import { NewsFeed } from '@/components/news/NewsFeed'
 import { NewsCardSkeleton } from '@/components/ui/Skeleton'
-import { mockArticles, mockCategories } from '@/lib/mock-data'
+import { createClient } from '@/lib/supabase/server'
+import { Article, Category } from '@/types'
 
-export default function HomePage() {
-  const featured = mockArticles.find(a => a.is_featured)
-  const latest = mockArticles.filter(a => !a.is_featured)
+export const revalidate = 60
+
+async function getArticles(): Promise<Article[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('articles')
+    .select(`
+      *,
+      category:categories(*),
+      source:sources(*),
+      tags:article_tags(tag:tags(*))
+    `)
+    .order('published_at', { ascending: false })
+    .limit(20)
+
+  if (error || !data) return []
+
+  return data.map((a: any) => ({
+    ...a,
+    tags: (a.tags || []).map((t: any) => t.tag).filter(Boolean),
+  }))
+}
+
+async function getCategories(): Promise<Category[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('categories')
+    .select('*')
+    .order('name')
+  return data || []
+}
+
+export default async function HomePage() {
+  const [articles, categories] = await Promise.all([getArticles(), getCategories()])
+
+  const featured = articles.find(a => a.is_featured)
+  const latest = articles.filter(a => !a.is_featured)
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
@@ -29,15 +64,15 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-2 mb-6">
           <Link
             href="/"
-            className="rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
+            className="rounded-full border border-salmon-200 bg-salmon-50 px-4 py-1.5 text-sm font-medium text-salmon-700 hover:bg-salmon-100 transition-colors"
           >
             ทั้งหมด
           </Link>
-          {mockCategories.map(cat => (
+          {categories.map(cat => (
             <Link
               key={cat.id}
               href={`/categories/${cat.slug}`}
-              className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:border-gray-300 hover:bg-gray-50 transition-colors"
+              className="rounded-full border border-gray-200 px-4 py-1.5 text-sm font-medium text-gray-600 hover:border-salmon-200 hover:bg-salmon-50 hover:text-salmon-700 transition-colors"
             >
               {cat.name}
             </Link>
@@ -56,10 +91,10 @@ export default function HomePage() {
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="flex items-center gap-2 font-bold text-gray-900">
-            <TrendingUp size={18} className="text-indigo-600" />
+            <TrendingUp size={18} className="text-salmon-600" />
             ข่าวล่าสุด
           </h2>
-          <Link href="/search" className="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+          <Link href="/search" className="flex items-center gap-1 text-sm text-salmon-600 hover:text-salmon-800 font-medium">
             ดูทั้งหมด <ArrowRight size={14} />
           </Link>
         </div>

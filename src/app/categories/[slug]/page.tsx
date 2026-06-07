@@ -1,15 +1,42 @@
 import { notFound } from 'next/navigation'
 import { NewsFeed } from '@/components/news/NewsFeed'
-import { mockArticles, mockCategories } from '@/lib/mock-data'
+import { createClient } from '@/lib/supabase/server'
+import { Article, Category } from '@/types'
 import type { Metadata } from 'next'
+
+export const revalidate = 60
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
+async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('categories')
+    .select('*')
+    .eq('slug', slug)
+    .single()
+  return data || null
+}
+
+async function getArticlesByCategory(categoryId: string): Promise<Article[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('articles')
+    .select(`*, category:categories(*), source:sources(*), tags:article_tags(tag:tags(*))`)
+    .eq('category_id', categoryId)
+    .order('published_at', { ascending: false })
+
+  return (data || []).map((a: any) => ({
+    ...a,
+    tags: (a.tags || []).map((t: any) => t.tag).filter(Boolean),
+  }))
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const category = mockCategories.find(c => c.slug === slug)
+  const category = await getCategoryBySlug(slug)
   if (!category) return {}
   return {
     title: `${category.name} — ข่าว AI`,
@@ -19,11 +46,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params
-  const category = mockCategories.find(c => c.slug === slug)
+  const category = await getCategoryBySlug(slug)
 
   if (!category) notFound()
 
-  const articles = mockArticles.filter(a => a.category_id === category.id)
+  const articles = await getArticlesByCategory(category.id)
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
