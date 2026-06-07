@@ -12,14 +12,14 @@ interface NewsCardProps {
 export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
   if (variant === 'featured') {
     return (
-      <article className="group relative rounded-2xl border border-gray-200 bg-gradient-to-br from-indigo-50 to-purple-50 p-6 hover:border-indigo-300 transition-all duration-200 hover:shadow-lg">
+      <article className="group relative rounded-2xl border border-salmon-100 bg-gradient-to-br from-salmon-50 to-orange-50 p-6 hover:border-salmon-300 transition-all duration-200 hover:shadow-lg">
         <div className="flex items-center gap-2 mb-3">
-          <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">Featured</span>
+          <span className="rounded-full bg-salmon-600 px-2.5 py-0.5 text-xs font-semibold text-white">Featured</span>
           {article.category && (
             <Badge label={article.category.name} color={article.category.color} />
           )}
         </div>
-        <h2 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-700 transition-colors line-clamp-2">
+        <h2 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-salmon-700 transition-colors line-clamp-2">
           {article.title_th || article.title}
         </h2>
         <p className="text-sm text-gray-600 mb-3 line-clamp-2">
@@ -39,7 +39,7 @@ export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
           </div>
           <Link
             href={`/news/${article.id}`}
-            className="flex items-center gap-1 text-indigo-600 font-medium hover:text-indigo-800"
+            className="flex items-center gap-1 text-salmon-600 font-medium hover:text-salmon-800"
           >
             อ่านต่อ <ExternalLink size={12} />
           </Link>
@@ -58,7 +58,7 @@ export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
             )}
           </div>
           <Link href={`/news/${article.id}`} className="group">
-            <h3 className="text-sm font-semibold text-gray-900 group-hover:text-indigo-700 line-clamp-2 transition-colors">
+            <h3 className="text-sm font-semibold text-gray-900 group-hover:text-salmon-700 line-clamp-2 transition-colors">
               {article.title_th || article.title}
             </h3>
           </Link>
@@ -73,7 +73,7 @@ export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
   }
 
   return (
-    <article className="group rounded-xl border border-gray-200 bg-white p-5 hover:border-indigo-200 hover:shadow-md transition-all duration-200">
+    <article className="group rounded-xl border border-gray-200 bg-white p-5 hover:border-salmon-200 hover:shadow-md transition-all duration-200">
       <div className="flex items-center gap-2 mb-3">
         {article.category && (
           <Badge label={article.category.name} color={article.category.color} />
@@ -83,7 +83,7 @@ export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
         )}
       </div>
       <Link href={`/news/${article.id}`} className="block mb-2">
-        <h3 className="font-bold text-gray-900 group-hover:text-indigo-700 transition-colors line-clamp-2">
+        <h3 className="font-bold text-gray-900 group-hover:text-salmon-700 transition-colors line-clamp-2">
           {article.title_th || article.title}
         </h3>
       </Link>

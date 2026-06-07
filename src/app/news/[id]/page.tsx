@@ -2,17 +2,35 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Clock, Eye, ExternalLink } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { mockArticles } from '@/lib/mock-data'
+import { createClient } from '@/lib/supabase/server'
 import { formatDate } from '@/lib/utils'
+import { Article } from '@/types'
 import type { Metadata } from 'next'
+
+export const revalidate = 60
 
 interface Props {
   params: Promise<{ id: string }>
 }
 
+async function getArticle(id: string): Promise<Article | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('articles')
+    .select(`*, category:categories(*), source:sources(*), tags:article_tags(tag:tags(*))`)
+    .eq('id', id)
+    .single()
+
+  if (!data) return null
+  return {
+    ...data,
+    tags: (data.tags || []).map((t: any) => t.tag).filter(Boolean),
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const article = mockArticles.find(a => a.id === id)
+  const article = await getArticle(id)
   if (!article) return {}
   return {
     title: article.title_th || article.title,
@@ -22,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { id } = await params
-  const article = mockArticles.find(a => a.id === id)
+  const article = await getArticle(id)
 
   if (!article) notFound()
 
@@ -68,14 +86,22 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         {/* Thai Summary (AI) */}
-        <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-5 mb-6">
+        <div className="rounded-xl bg-salmon-50 border border-salmon-100 p-5 mb-6">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">สรุปโดย Claude AI</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-salmon-600">สรุปโดย Claude AI</span>
           </div>
           <p className="text-gray-800 leading-relaxed">
             {article.summary_th || article.summary}
           </p>
         </div>
+
+        {/* Content */}
+        {article.content && (
+          <div className="mb-6 prose prose-gray max-w-none">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-400 mb-3">รายละเอียด</h2>
+            <div className="text-gray-700 leading-relaxed whitespace-pre-line">{article.content}</div>
+          </div>
+        )}
 
         {/* English Summary */}
         {article.summary_th && (

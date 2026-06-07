@@ -7,7 +7,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-gray-700">
-            <Zap size={16} className="text-indigo-600" fill="currentColor" />
+            <Zap size={16} className="text-salmon-600" fill="currentColor" />
             <span className="font-semibold">AI News Claude</span>
             <span className="text-gray-400 text-sm">· สรุปข่าว AI โดย Claude</span>
           </div>
@@ -18,7 +18,7 @@ export function Footer() {
           </div>
           <p className="text-xs text-gray-400">
             Powered by{' '}
-            <a href="https://anthropic.com" target="_blank" rel="noopener" className="text-indigo-500 hover:text-indigo-700">
+            <a href="https://anthropic.com" target="_blank" rel="noopener" className="text-salmon-500 hover:text-salmon-700">
               Anthropic Claude
             </a>
             {' '}· {new Date().getFullYear()}

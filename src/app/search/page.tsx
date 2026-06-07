@@ -1,25 +1,33 @@
 import { Suspense } from 'react'
 import { Search } from 'lucide-react'
 import { NewsFeed } from '@/components/news/NewsFeed'
-import { mockArticles } from '@/lib/mock-data'
+import { createClient } from '@/lib/supabase/server'
+import { Article } from '@/types'
 
 interface Props {
   searchParams: Promise<{ q?: string }>
 }
 
+async function searchArticles(query: string): Promise<Article[]> {
+  if (!query) return []
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('articles')
+    .select(`*, category:categories(*), source:sources(*), tags:article_tags(tag:tags(*))`)
+    .or(`title.ilike.%${query}%,title_th.ilike.%${query}%,summary.ilike.%${query}%,summary_th.ilike.%${query}%`)
+    .order('published_at', { ascending: false })
+    .limit(30)
+
+  return (data || []).map((a: any) => ({
+    ...a,
+    tags: (a.tags || []).map((t: any) => t.tag).filter(Boolean),
+  }))
+}
+
 export default async function SearchPage({ searchParams }: Props) {
   const { q } = await searchParams
-  const query = q?.toLowerCase().trim() || ''
-
-  const results = query
-    ? mockArticles.filter(
-        a =>
-          a.title.toLowerCase().includes(query) ||
-          (a.title_th?.toLowerCase().includes(query)) ||
-          a.summary.toLowerCase().includes(query) ||
-          (a.summary_th?.toLowerCase().includes(query))
-      )
-    : []
+  const query = q?.trim() || ''
+  const results = await searchArticles(query)
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
@@ -33,7 +41,7 @@ export default async function SearchPage({ searchParams }: Props) {
               name="q"
               defaultValue={q}
               placeholder="ค้นหาข่าว AI..."
-              className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-3 text-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-3 text-sm focus:border-salmon-300 focus:outline-none focus:ring-2 focus:ring-salmon-100"
               autoFocus
             />
           </div>
